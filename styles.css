@@ -2891,6 +2891,7 @@ body.personal-mode .section-kicker, body.personal-mode .private-kicker { color: 
 .category-panel { border-top: 5px solid var(--ink); }
 .summary-hero { min-height: 154px; padding: 20px; border: 1px solid var(--ink); background: var(--ink); color: white; }
 .summary-hero-label { color: #ccc7c4; }
+.summary-hero-amount { color: white; }
 .summary-card { min-height: 130px; padding: 20px; border: 1px solid var(--line); }
 .settlement-block { border-radius: 0; }
 .private-income-card { border: 1px solid var(--line); border-left: 5px solid var(--personal); background: var(--personal-soft); }
