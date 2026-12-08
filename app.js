@@ -2523,11 +2523,29 @@ async function processDocumentFile(file) {
   }
 }
 
+// Tesseract pesa varios MB: se descarga recién la primera vez que se lee una imagen,
+// no en cada apertura de la app.
+let tesseractLoading = null;
+function loadTesseract() {
+  if (window.Tesseract) return Promise.resolve();
+  tesseractLoading ||= new Promise((resolve, reject) => {
+    const script = document.createElement("script");
+    script.src = "https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js";
+    script.onload = () => (window.Tesseract ? resolve() : reject(new Error("Tesseract no disponible")));
+    script.onerror = () => {
+      tesseractLoading = null; // Permite reintentar si falló la conexión.
+      script.remove();
+      reject(new Error("Tesseract no disponible"));
+    };
+    document.head.append(script);
+  });
+  return tesseractLoading;
+}
+
 async function extractTextFromDocument(file) {
   if (file.type.startsWith("image/")) {
-    if (!window.Tesseract) {
-      throw new Error("Tesseract no disponible");
-    }
+    setReceiptStatus("Preparando el lector de imágenes...");
+    await loadTesseract();
 
     const preparedImage = await prepareImageForOcr(file);
     const result = await Tesseract.recognize(preparedImage, "spa+eng", {
