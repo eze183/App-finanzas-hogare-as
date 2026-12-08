@@ -8,7 +8,13 @@ Nada en curso.
 
 ## Pendiente de confirmación del usuario
 
+- **Seguridad de Supabase (2026-12-08)**: las policies de `supabase-setup.sql` permiten a cualquier visitante leer y sobrescribir `app_state` con la clave pública. Requiere autenticación de los dos usuarios y policies por `auth.uid()`. El usuario pidió verlo después de las correcciones de v46.
+
 - **Vista "Cuotas" (2026-08-06)**: implementada y verificada en el navegador, falta que el usuario la use en el celular con compras reales. Los dos puntos a mirar cuando la pruebe: si el mes de "primera cuota" que autocompleta la app coincide con lo que le muestra el resumen de cada tarjeta (si no, se corrige a mano por compra, para eso quedó editable), y si la tira recordatoria en Cargar/Resumen le resulta suficiente o termina necesitando algo más insistente (ver la nota sobre `setAppBadge` en `decisions.md`).
+
+## Revisión UX/código v46 — completo, 2026-12-08
+
+Confirmación al borrar desde la lista, total del período visible, Tesseract bajo demanda, supabase-js fijado, botones de 44 px y capturas con datos reales fuera del repo. Detalle en `session-summary.md`.
 
 ## Dictado por voz: forma de pago y concepto separados — completo, 2026-08-27
 

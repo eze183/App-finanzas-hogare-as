@@ -4,6 +4,20 @@ Bitácora cronológica de trabajo en el proyecto. Se actualiza automáticamente 
 
 **Relación con `CODEX_CONTEXT.md`**: ese archivo es la memoria detallada que usa específicamente Codex (con instrucciones de `AGENTS.md` para leerlo/actualizarlo). Este archivo (`docs/session-summary.md`) es el equivalente pensado para cualquier agente, incluido Claude Code, y es el que se mantiene al día de acá en adelante por instrucción del usuario. No se duplica contenido innecesariamente: las entradas de antes del 2026-07-20 están condensadas acá (el detalle completo, línea por línea, sigue en `CODEX_CONTEXT.md`); de acá en adelante este archivo tiene el registro completo.
 
+## 2026-12-08 — Revisión UX/código: correcciones de bajo esfuerzo (v46)
+
+Revisión completa con diagnóstico previo y aprobación del usuario. Cambios, un commit cada uno:
+
+- Borrar un gasto desde la × de Movimientos (comunes y personales) ahora pide la misma confirmación que la ficha de detalle (`confirmExpenseDeletion`). Antes borraba con un toque y el tombstone se sincronizaba al otro celular sin poder deshacerse.
+- Se quitaron del repo las capturas `preview-*.png` (algunas con nombre completo y consumos reales de tarjeta) y dos `.log` vacíos; quedan ignorados en `.gitignore`. Siguen en el historial de git.
+- El "Total del período" de Análisis era invisible (texto tinta sobre fondo tinta desde v39); ahora es blanco.
+- Tesseract ya no se descarga en cada apertura: `loadTesseract()` lo inyecta la primera vez que se lee una imagen y permite reintentar si falla la red. `supabase-js` fijado en 2.116.0, la versión de las pruebas de navegador.
+- Botones táctiles a 44 px: flechas y presets de período, fechas Desde/Hasta y ✎/× de Movimientos.
+
+Verificado: 24 pruebas de lógica aprobadas; en Chrome headless 390×844 con datos ficticios y Supabase desactivado: confirmación de borrado (cancelar conserva, aceptar borra), Tesseract ausente al iniciar y falla controlada sin red, total visible, sin desborde horizontal ni errores JS. No se ejecutaron las pruebas integradas de navegador (requieren descargar el SDK) ni se tocó producción.
+
+Pendiente, a decidir con el usuario: la tabla `app_state` admite lectura y escritura anónima (`using (true)`) con clave y `stateId` públicos; plan de autenticación aparte.
+
 ## 2026-09-15 — Publicación autorizada de v35
 
 El usuario confirmó que exportó un backup desde la app y autorizó implementar/publicar los cambios. Se verificó que GitHub seguía en la base `a5bef47`; se publicaron `7b4d301`, `97269a8` y `db344b4` en `main` y `codex/proteccion-datos`, sin conflictos ni force push. Ante la demora de Pages se añadieron los commits vacíos `4955149` y `516b800`. El build 61 (`35027944441`) terminó correctamente y los archivos públicos `app.js`, `service-worker.js`, `index.html` y `styles.css` se compararon con los locales, coincidiendo íntegramente tras normalizar CRLF. Versión confirmada: v35. La causa de la demora no fue determinada; no está demostrado que se deba al push atómico.
