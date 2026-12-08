@@ -217,7 +217,7 @@ h2 {
 }
 
 .period-presets button {
-  min-height: 34px;
+  min-height: 44px;
   background: transparent;
   color: var(--muted);
   padding: 0 10px;
@@ -231,7 +231,7 @@ h2 {
 }
 
 .period-nav {
-  min-width: 40px;
+  min-width: 44px;
   font-size: 1.15rem;
   line-height: 1;
   padding: 0;
@@ -249,7 +249,7 @@ h2 {
 }
 
 .period-range input {
-  min-height: 36px;
+  min-height: 44px;
 }
 
 .inline-status {
@@ -726,7 +726,7 @@ label {
   margin: 0;
   font-size: 1.2rem;
   /* La descripción entera es justamente lo que no se puede leer en la fila. */
-  overflow-wrap: anywhere;
+  hyphens: auto;
 }
 
 .detail-sheet-header .icon-button {
@@ -768,7 +768,7 @@ label {
   margin: 0;
   font-size: 0.9rem;
   font-weight: 600;
-  overflow-wrap: anywhere;
+  hyphens: auto;
 }
 
 .detail-sheet-actions {
@@ -2480,6 +2480,7 @@ html.personal-mode #commonTabButton,
 
 .person-expense-info small {
   display: block;
+  hyphens: auto;
   color: var(--muted);
   font-size: 0.78rem;
   margin-top: 2px;
@@ -2488,7 +2489,7 @@ html.personal-mode #commonTabButton,
 .person-expense-actions {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 4px;
   flex: 0 0 auto;
 }
 
@@ -2500,8 +2501,8 @@ html.personal-mode #commonTabButton,
 
 .person-expense-actions .delete-row,
 .person-expense-actions .edit-row {
-  min-height: 28px;
-  width: 28px;
+  min-height: 44px;
+  width: 44px;
   padding: 0;
   border-radius: 999px;
   line-height: 1;
