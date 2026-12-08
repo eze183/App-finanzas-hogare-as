@@ -1875,10 +1875,15 @@ function handleMovementDetailEdit() {
   if (expense) startEditingExpense(expense, type);
 }
 
+// Un borrado se sincroniza al otro celular y no se puede deshacer (tombstone permanente).
+function confirmExpenseDeletion(expense) {
+  return confirm(`Borrar "${expense.note || expense.category}" por ${formatMoney(expense.amount)}. ¿Confirmás?`);
+}
+
 function handleMovementDetailDelete() {
   const expense = findOpenedMovement();
   if (!expense) return;
-  if (!confirm(`Borrar "${expense.note || expense.category}" por ${formatMoney(expense.amount)}. ¿Confirmás?`)) return;
+  if (!confirmExpenseDeletion(expense)) return;
 
   if (openedMovement.type === "personal") {
     state.personalExpenses = tombstoneRecords(state.personalExpenses, new Set([expense.id]));
@@ -4473,6 +4478,8 @@ function handleTableClick(event) {
 
   const expenseButton = event.target.closest("button[data-id]");
   if (!expenseButton) return;
+  const expenseToDelete = state.expenses.find((item) => item.id === expenseButton.dataset.id);
+  if (expenseToDelete && !confirmExpenseDeletion(expenseToDelete)) return;
 
   state.expenses = tombstoneRecords(state.expenses, new Set([expenseButton.dataset.id]));
   saveState();
@@ -4496,6 +4503,8 @@ function handlePersonalTableClick(event) {
 
   const expenseButton = event.target.closest("button[data-personal-id]");
   if (!expenseButton) return;
+  const expenseToDelete = state.personalExpenses.find((item) => item.id === expenseButton.dataset.personalId);
+  if (expenseToDelete && !confirmExpenseDeletion(expenseToDelete)) return;
 
   state.personalExpenses = tombstoneRecords(state.personalExpenses, new Set([expenseButton.dataset.personalId]));
   saveState();
