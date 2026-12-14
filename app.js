@@ -570,7 +570,11 @@ function mergeCloudState(remoteData) {
 }
 
 function applyCloudState(remoteData) {
-  state = mergeCloudState(remoteData);
+  const merged = mergeCloudState(remoteData);
+  // La sincronización corre cada 15 s: si no llegó nada nuevo no se redibuja, para no cerrar
+  // un cierre abierto en Historial ni borrar lo que se está escribiendo.
+  if (stableJson(merged) === stableJson(state)) return;
+  state = merged;
   localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
   render();
 }
@@ -2312,6 +2316,20 @@ function renderSettlementHistory() {
         .map(([category, amount]) => `<div><span>${escapeHtml(category)}</span><strong>${formatMoney(amount)}</strong></div>`)
         .join("");
       const changedSinceClose = !breakdown.isSnapshot && Math.abs(breakdown.currentTotal - settlement.total) >= 0.01;
+      const range = getSettlementRange(settlement);
+      const canFixDates = activeIds.has(settlement.id) && range;
+      const dateFix = canFixDates
+        ? `<div class="history-date-fix" data-settlement-id="${escapeHtml(settlement.id)}">
+              <h3>Corregir fechas del cierre</h3>
+              <p>Para cuando el cierre quedó con una fecha equivocada. La transferencia registrada no cambia.</p>
+              <div class="history-date-fields">
+                <label>Desde<input type="date" data-fix-start value="${toISODate(range.start)}"></label>
+                <label>Hasta<input type="date" data-fix-end value="${toISODate(range.end)}"></label>
+              </div>
+              <button type="button" class="secondary-button" data-fix-dates>Guardar fechas</button>
+            </div>`
+        : "";
+      const correctedNote = settlement.originalWeekLabel ? ` · Fechas corregidas (antes ${escapeHtml(settlement.originalWeekLabel)})` : "";
 
       return `
         <details class="history-item">
@@ -2319,7 +2337,7 @@ function renderSettlementHistory() {
             <div>
             <span class="history-kicker">${escapeHtml(settlement.weekLabel)}</span>
             <strong>${escapeHtml(movement)}</strong>
-            <span>${label} · ${conflict ? "Revisar superposición · " : ""}Saldada el ${dateFormatter.format(parseISODate(settlement.settledAt))}</span>
+            <span>${label} · ${conflict ? "Revisar superposición · " : ""}Saldada el ${dateFormatter.format(parseISODate(settlement.settledAt))}${correctedNote}</span>
             </div>
             <div class="history-summary-side"><span class="history-total">${formatMoney(settlement.total)}</span><span class="history-chevron" aria-hidden="true">⌄</span></div>
           </summary>
@@ -2329,6 +2347,7 @@ function renderSettlementHistory() {
             <div class="history-detail-metrics"><div><span>Total cerrado</span><strong>${formatMoney(settlement.total)}</strong></div>${payerRows}</div>
             <div class="history-detail-transfer"><span>Transferencia registrada</span><strong>${escapeHtml(movement)}</strong></div>
             <div class="history-detail-categories"><h3>Por categoría</h3>${categoryRows || `<p class="empty-state">No hay movimientos disponibles para desglosar.</p>`}</div>
+            ${dateFix}
           </div>
         </details>
       `;
@@ -4469,6 +4488,66 @@ function handleUnsettleWeek() {
   render();
 }
 
+// Corrige el período de un cierre ya hecho (ej. se cerró "hasta el 13" cuando era "hasta el 8").
+// No toca importes ni la transferencia: solo las fechas. Se cambia toda la cadena de ajustes,
+// porque la validación exige que un ajuste y los cierres que reemplaza compartan el mismo período.
+function handleSettlementDateFix(event) {
+  const button = event.target.closest("button[data-fix-dates]");
+  if (!button) return;
+  const container = button.closest(".history-date-fix");
+  const record = getActiveSettlements().find((item) => item.id === container.dataset.settlementId);
+  if (!record) return;
+
+  const startValue = container.querySelector("[data-fix-start]").value;
+  const endValue = container.querySelector("[data-fix-end]").value;
+  if (!isValidDateKey(startValue) || !isValidDateKey(endValue)) {
+    alert("Completá las dos fechas.");
+    return;
+  }
+  const range = { start: parseISODate(startValue), end: parseISODate(endValue) };
+  if (range.start > range.end) {
+    alert("La fecha \"Desde\" tiene que ser anterior o igual a \"Hasta\".");
+    return;
+  }
+
+  const weekKey = isWholeWeekPeriod(range) ? startValue : `${startValue}_${endValue}`;
+  if (weekKey === record.weekKey) return;
+
+  const overlapping = getOverlappingSettlements(range, record.id);
+  if (overlapping.length) {
+    alert(`Esas fechas se superponen con otro cierre (${overlapping.map((item) => item.weekLabel).join(", ")}). Corregí primero ese cierre.`);
+    return;
+  }
+
+  const weekLabel = `${dateFormatter.format(range.start)} al ${dateFormatter.format(range.end)}`;
+  const currentTotal = state.expenses
+    .filter((expense) => !expense.deletedAt)
+    .filter((expense) => {
+      const date = parseISODate(expense.date);
+      return date >= range.start && date <= range.end;
+    })
+    .reduce((sum, expense) => sum + expense.amount, 0);
+  const totalWarning = Math.abs(currentTotal - record.total) >= 0.01
+    ? `\n\nOjo: hoy los gastos de esas fechas suman ${formatMoney(currentTotal)} y el cierre registró ${formatMoney(record.total)}. El período va a mostrar un ajuste pendiente.`
+    : "";
+
+  if (!confirm(`Cambiar las fechas del cierre:\n\nAntes: ${record.weekLabel}\nAhora: ${weekLabel}\n\nLa transferencia registrada no cambia.${totalWarning}\n\n¿Confirmás?`)) return;
+
+  const chainIds = new Set();
+  for (let cursor = record; cursor && !chainIds.has(cursor.id); cursor = state.settlements.find((item) => item.id === cursor.supersedes)) {
+    chainIds.add(cursor.id);
+  }
+  const now = Date.now();
+  state.settlements = state.settlements.map((item) =>
+    chainIds.has(item.id)
+      ? { ...item, weekKey, weekLabel, originalWeekLabel: item.originalWeekLabel || item.weekLabel, updatedAt: now }
+      : item,
+  );
+  saveState();
+  showExpenseToast("Fechas del cierre corregidas");
+  render();
+}
+
 function createId() {
   if (crypto.randomUUID) return crypto.randomUUID();
   return `${Date.now()}-${Math.random().toString(16).slice(2)}`;
@@ -4779,6 +4858,7 @@ async function init() {
   });
   elements.clearWeekButton.addEventListener("click", handleClearWeek);
   elements.settleWeekButton.addEventListener("click", handleSettleWeek);
+  elements.settlementHistory.addEventListener("click", handleSettlementDateFix);
   elements.unsettleWeekButton.addEventListener("click", handleUnsettleWeek);
   elements.exportButton.addEventListener("click", handleExport);
   elements.exportMonthButton.addEventListener("click", handleExportMonth);

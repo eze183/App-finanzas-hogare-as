@@ -2609,6 +2609,13 @@ html.personal-mode #commonTabButton,
 .history-detail-categories h3 { margin: 0 0 6px; font-size: .85rem; text-transform: uppercase; letter-spacing: .06em; }
 .history-detail-categories > div { display: flex; justify-content: space-between; gap: 12px; border-top: 1px solid var(--line); padding: 9px 2px; }
 .history-detail-categories > div span { color: var(--muted); }
+.history-date-fix { display: grid; gap: 8px; border-top: 1px solid var(--line); padding-top: 12px; }
+.history-date-fix h3 { margin: 0; font-size: .85rem; text-transform: uppercase; letter-spacing: .06em; }
+.history-date-fix p { margin: 0; color: var(--muted); font-size: .82rem; }
+.history-date-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.history-date-fields label { display: grid; gap: 4px; color: var(--muted); font-size: .78rem; }
+.history-date-fields input { min-height: 44px; }
+.history-date-fix button { min-height: 44px; justify-self: start; }
 
 .history-kicker {
   color: var(--muted);
