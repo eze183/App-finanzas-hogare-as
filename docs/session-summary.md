@@ -4,6 +4,12 @@ Bitácora cronológica de trabajo en el proyecto. Se actualiza automáticamente 
 
 **Relación con `CODEX_CONTEXT.md`**: ese archivo es la memoria detallada que usa específicamente Codex (con instrucciones de `AGENTS.md` para leerlo/actualizarlo). Este archivo (`docs/session-summary.md`) es el equivalente pensado para cualquier agente, incluido Claude Code, y es el que se mantiene al día de acá en adelante por instrucción del usuario. No se duplica contenido innecesariamente: las entradas de antes del 2026-07-20 están condensadas acá (el detalle completo, línea por línea, sigue en `CODEX_CONTEXT.md`); de acá en adelante este archivo tiene el registro completo.
 
+## 2026-12-14 — Período pendiente de cerrar (v48)
+
+Pedido del usuario: que la app reconozca sola el período a cerrar. `getPendingSettlementRange()` calcula desde el día siguiente al fin del último cierre activo hasta hoy. Se eligieron las dos variantes: la app abre en ese período (si no hay pendiente, en la semana actual como antes) y Análisis muestra el botón "Pendiente de cerrar: … · Usar estas fechas" cuando el período elegido es otro. No se cambian las fechas al entrar a Análisis porque el selector es compartido por todas las vistas y pisaría lo que el usuario estaba mirando.
+
+Efectos a tener en cuenta: el período inicial puede durar más de una semana, y lo que usa el inicio del período (fecha de importación de resúmenes, mes de "Exportar mes") toma esa fecha. Verificado en Chrome headless con datos ficticios: caso real (cierre al 08/12 → abre 09/12–14/12), sin cierres y con cierre hasta hoy. 24 pruebas de lógica aprobadas.
+
 ## 2026-12-14 — Corregir fechas de un cierre (v47)
 
 Caso real: el cierre del 26/11 al 08/12 se guardó con "Hasta" 13/12 y el 14/12 no se podía cerrar el período siguiente por superposición. En Historial, cada cierre activo tiene ahora "Corregir fechas" (Desde/Hasta + Guardar fechas). Cambia `weekKey`/`weekLabel` de toda la cadena `supersedes` (la validación exige el mismo período en la cadena), guarda `originalWeekLabel` y lo muestra como "Fechas corregidas (antes …)". No toca importes ni transferencia. Rechaza fechas que se superpongan con otro cierre activo y avisa en la confirmación si los gastos de las nuevas fechas no suman el total cerrado (el período queda con ajuste pendiente).
