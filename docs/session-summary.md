@@ -4,6 +4,14 @@ Bitácora cronológica de trabajo en el proyecto. Se actualiza automáticamente 
 
 **Relación con `CODEX_CONTEXT.md`**: ese archivo es la memoria detallada que usa específicamente Codex (con instrucciones de `AGENTS.md` para leerlo/actualizarlo). Este archivo (`docs/session-summary.md`) es el equivalente pensado para cualquier agente, incluido Claude Code, y es el que se mantiene al día de acá en adelante por instrucción del usuario. No se duplica contenido innecesariamente: las entradas de antes del 2026-07-20 están condensadas acá (el detalle completo, línea por línea, sigue en `CODEX_CONTEXT.md`); de acá en adelante este archivo tiene el registro completo.
 
+## 2026-12-14 — Corregir fechas de un cierre (v47)
+
+Caso real: el cierre del 26/11 al 08/12 se guardó con "Hasta" 13/12 y el 14/12 no se podía cerrar el período siguiente por superposición. En Historial, cada cierre activo tiene ahora "Corregir fechas" (Desde/Hasta + Guardar fechas). Cambia `weekKey`/`weekLabel` de toda la cadena `supersedes` (la validación exige el mismo período en la cadena), guarda `originalWeekLabel` y lo muestra como "Fechas corregidas (antes …)". No toca importes ni transferencia. Rechaza fechas que se superpongan con otro cierre activo y avisa en la confirmación si los gastos de las nuevas fechas no suman el total cerrado (el período queda con ajuste pendiente).
+
+Para que el formulario no se pierda: `applyCloudState` ya no redibuja si el merge no cambió nada (antes redibujaba cada 15 s) y `handleWindowResize` no redibuja con Historial visible.
+
+Verificado en Chrome headless 390×844 con datos ficticios, sin Supabase: cierre simple y cierre con ajuste (cadena de 2), bloqueo previo, corrección, cierre siguiente y recarga sin error de validación. 24 pruebas de lógica aprobadas.
+
 ## 2026-12-08 — Revisión UX/código: correcciones de bajo esfuerzo (v46)
 
 Revisión completa con diagnóstico previo y aprobación del usuario. Cambios, un commit cada uno:

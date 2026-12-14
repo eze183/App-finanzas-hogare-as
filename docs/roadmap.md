@@ -12,6 +12,10 @@ Nada en curso.
 
 - **Vista "Cuotas" (2026-08-06)**: implementada y verificada en el navegador, falta que el usuario la use en el celular con compras reales. Los dos puntos a mirar cuando la pruebe: si el mes de "primera cuota" que autocompleta la app coincide con lo que le muestra el resumen de cada tarjeta (si no, se corrige a mano por compra, para eso quedó editable), y si la tira recordatoria en Cargar/Resumen le resulta suficiente o termina necesitando algo más insistente (ver la nota sobre `setAppBadge` en `decisions.md`).
 
+## Corregir fechas de un cierre — completo, 2026-12-14 (v47)
+
+En Historial, "Corregir fechas" arregla un cierre guardado con el período equivocado sin reabrirlo ni tocar la transferencia. Detalle en `session-summary.md`.
+
 ## Revisión UX/código v46 — completo, 2026-12-08
 
 Confirmación al borrar desde la lista, total del período visible, Tesseract bajo demanda, supabase-js fijado, botones de 44 px y capturas con datos reales fuera del repo. Detalle en `session-summary.md`.
