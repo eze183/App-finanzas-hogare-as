@@ -368,6 +368,22 @@ label {
   display: none;
 }
 
+/* Atajo al período que falta cerrar (día siguiente al último cierre → hoy). */
+.settlement-block-pending {
+  width: 100%;
+  min-height: 44px;
+  background: transparent;
+  border: 1px dashed color-mix(in srgb, var(--on-accent) 70%, transparent);
+  color: var(--on-accent);
+  font-weight: 700;
+  text-align: left;
+  white-space: normal;
+}
+
+.settlement-block-pending.is-hidden {
+  display: none;
+}
+
 /* Semana cerrada: se apaga el rojo de llamada a la acción, la cuenta ya no está pendiente. */
 .settlement-block.is-settled {
   background: var(--ink);

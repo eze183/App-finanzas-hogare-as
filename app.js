@@ -288,6 +288,7 @@ const elements = {
   movementDetailEditButton: document.querySelector("#movementDetailEditButton"),
   movementDetailDeleteButton: document.querySelector("#movementDetailDeleteButton"),
   settleWeekButton: document.querySelector("#settleWeekButton"),
+  usePendingPeriodButton: document.querySelector("#usePendingPeriodButton"),
   clearWeekButton: document.querySelector("#clearWeekButton"),
   filterForm: document.querySelector("#filterForm"),
   searchInput: document.querySelector("#searchInput"),
@@ -1136,6 +1137,24 @@ function getOverlappingSettlements(range, exceptId = "") {
   });
 }
 
+// Período que falta cerrar: desde el día siguiente al último cierre activo hasta hoy.
+// Sin cierres previos, o con el último cierre llegando hasta hoy, no hay nada pendiente.
+function getPendingSettlementRange() {
+  const ends = getActiveSettlements().map((record) => getSettlementRange(record)?.end).filter(Boolean);
+  if (!ends.length) return null;
+  const start = new Date(Math.max(...ends.map((date) => date.getTime())));
+  start.setDate(start.getDate() + 1);
+  const end = parseISODate(toISODate(new Date()));
+  return start <= end ? { start, end } : null;
+}
+
+function handleUsePendingPeriod() {
+  const pending = getPendingSettlementRange();
+  if (!pending) return;
+  setSelectedPeriod(pending.start, pending.end);
+  render();
+}
+
 function getWeekSettlement(weekKey = getSelectedPeriodKey()) {
   return getActiveSettlements().find((settlement) => settlement.weekKey === weekKey) || null;
 }
@@ -1191,6 +1210,14 @@ function describeSettlementMovement(settlement) {
 function renderSettlementBlock(expenses, settlement) {
   const status = getSettlementStatus(expenses);
   const { record, isSettled, isStale } = status;
+
+  const pending = getPendingSettlementRange();
+  const selected = getSelectedPeriodRange();
+  const isPendingSelected = pending && toISODate(pending.start) === toISODate(selected.start) && toISODate(pending.end) === toISODate(selected.end);
+  elements.usePendingPeriodButton.classList.toggle("is-hidden", !pending || isPendingSelected);
+  if (pending && !isPendingSelected) {
+    elements.usePendingPeriodButton.textContent = `Pendiente de cerrar: ${dateFormatter.format(pending.start)} al ${dateFormatter.format(pending.end)} · Usar estas fechas`;
+  }
 
   elements.settlementCard.classList.toggle("is-settled", isSettled && !isStale);
   elements.settlementCard.classList.toggle("is-stale", isSettled && isStale);
@@ -4750,7 +4777,10 @@ async function init() {
     alert("No se pudieron leer los datos guardados. No borres los datos del navegador. La app detuvo el guardado y la sincronización para permitir su recuperación.");
     return;
   }
-  setSelectedPeriod(getWeekStart(), getWeekEnd(getWeekStart()));
+  // Abre en lo que falta cerrar; si no hay nada pendiente, en la semana actual como siempre.
+  const pendingRange = getPendingSettlementRange();
+  if (pendingRange) setSelectedPeriod(pendingRange.start, pendingRange.end);
+  else setSelectedPeriod(getWeekStart(), getWeekEnd(getWeekStart()));
   elements.expenseDate.value = toISODate(new Date());
   elements.personalExpenseDate.value = toISODate(new Date());
   updatePersonalCardFieldsVisibility();
@@ -4858,6 +4888,7 @@ async function init() {
   });
   elements.clearWeekButton.addEventListener("click", handleClearWeek);
   elements.settleWeekButton.addEventListener("click", handleSettleWeek);
+  elements.usePendingPeriodButton.addEventListener("click", handleUsePendingPeriod);
   elements.settlementHistory.addEventListener("click", handleSettlementDateFix);
   elements.unsettleWeekButton.addEventListener("click", handleUnsettleWeek);
   elements.exportButton.addEventListener("click", handleExport);
